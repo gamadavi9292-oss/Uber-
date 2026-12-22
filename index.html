@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lucro por Km</title>
+  <meta name="description" content="Painel completo de controle de corridas, custos, combustível e lucro por quilômetro.">
+  <style>
+    :root{--bg:#08111f;--card:#102039;--card2:#142a46;--line:#294665;--text:#f5f8fc;--muted:#a9b8ca;--green:#b7ff38;--cyan:#28d7e8;--red:#ff5964;--orange:#ffb52e}*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#06101d,#102c47);color:var(--text);font:15px Arial,Helvetica,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0}.wrap{max-width:1100px;margin:auto;padding:20px}.hidden{display:none!important}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:52px;height:52px;display:grid;place-items:center;border:2px solid var(--green);border-radius:16px;color:var(--green);font-size:22px;font-weight:800;background:#0b2239}.brand h1{margin:0;font-size:25px}.brand small{color:var(--muted)}.btn{border-radius:10px;padding:11px 15px;background:var(--green);color:#07111f;font-weight:800}.btn.alt{background:#1d3a5c;color:var(--text);border:1px solid #416486}.btn.red{background:var(--red);color:#fff}.btn.orange{background:var(--orange);color:#261600}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:repeat(2,1fr)}.card{background:rgba(16,32,57,.96);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 35px #0004}.stat strong{display:block;font-size:25px;color:var(--green);margin-top:7px}.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.section-title h2{font-size:18px;margin:0}.form{display:grid;gap:10px}.form label{display:grid;gap:5px;color:var(--muted);font-size:13px}.form input,.form select{width:100%;border:1px solid #416080;border-radius:9px;background:#091827;color:var(--text);padding:11px}.actions{display:flex;gap:8px;flex-wrap:wrap}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:10px 6px;border-bottom:1px solid #27425f}.table th{font-size:12px;color:var(--muted)}.good{color:var(--green)}.bad{color:var(--red)}.medium{color:var(--orange)}.login{min-height:100vh;display:grid;place-items:center;padding:20px}.login .card{width:min(100%,420px)}.notice{padding:11px;border-radius:10px;background:#173451;color:var(--muted);font-size:13px;line-height:1.45}.offer{border-left:5px solid var(--green)}.offer.orange{border-left-color:var(--orange)}.offer.red{border-left-color:var(--red)}.empty{text-align:center;color:var(--muted);padding:18px}.footer{margin-top:18px;color:var(--muted);font-size:12px;text-align:center}@media(max-width:760px){.stats,.two{grid-template-columns:1fr 1fr}.top{align-items:flex-start}.brand h1{font-size:20px}}@media(max-width:470px){.stats,.two{grid-template-columns:1fr}.top{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+  <section id="login" class="login">
+    <div class="card">
+      <div class="brand"><div class="logo">km</div><div><h1>Lucro por Km</h1><small>Painel local completo</small></div></div>
+      <p class="notice">O usuário e a senha são criados pelo administrador no painel oficial.</p>
+      <form id="loginForm" class="form">
+        <label>Usuário<input id="loginUser" required autocomplete="username" placeholder="Usuário criado pelo administrador"></label>
+        <label>Senha<input id="loginPass" type="password" required autocomplete="current-password" placeholder="Senha criada pelo administrador"></label>
+        <button class="btn" type="submit">Abrir painel oficial</button>
+      </form>
+    </div>
+  </section>
+
+  <main id="app" class="wrap hidden">
+    <header class="top">
+      <div class="brand"><div class="logo">km</div><div><h1>Lucro por Km</h1><small id="identity"></small></div></div>
+      <button id="logout" class="btn alt">Sair</button>
+    </header>
+
+    <section class="grid stats">
+      <div class="card stat"><span class="label">Faturamento</span><strong id="earn">R$ 0,00</strong></div>
+      <div class="card stat"><span class="label">Despesas</span><strong id="expense">R$ 0,00</strong></div>
+      <div class="card stat"><span class="label">Lucro líquido</span><strong id="net">R$ 0,00</strong></div>
+      <div class="card stat"><span class="label">R$/km</span><strong id="perKm">R$ 0,00</strong></div>
+    </section>
+
+    <section class="grid two" style="margin-top:14px">
+      <div class="card">
+        <div class="section-title"><h2>Registrar corrida aceita</h2><span id="band" class="label">aguardando</span></div>
+        <form id="rideForm" class="form">
+          <label>Aplicativo<select id="rideApp"><option>Uber</option><option>99</option><option>inDrive</option><option>Confirmado</option><option>Outro</option></select></label>
+          <label>Valor recebido (R$)<input id="rideValue" type="number" step="0.01" min="0" required></label>
+          <label>Quilômetros da corrida<input id="rideKm" type="number" step="0.1" min="0" required></label>
+          <label>Destino ou observação<input id="rideDest" placeholder="Opcional"></label>
+          <div class="actions"><button class="btn" type="submit">Aceitar e registrar</button><button class="btn alt" type="button" id="clearRides">Limpar corridas</button></div>
+        </form>
+        <p class="notice" style="margin-bottom:0">Faixas: abaixo de R$ 1,45/km é ruim; de R$ 1,45 a R$ 1,59/km é média; a partir de R$ 1,60/km é boa.</p>
+      </div>
+      <div class="card">
+        <div class="section-title"><h2>Combustível e gastos</h2></div>
+        <form id="expenseForm" class="form">
+          <label>Tipo<select id="expenseType"><option value="fuel">Combustível</option><option value="other">Outro gasto</option></select></label>
+          <label>Descrição<input id="expenseDesc" placeholder="Ex.: abastecimento"></label>
+          <label>Valor (R$)<input id="expenseValue" type="number" step="0.01" min="0" required></label>
+          <button class="btn orange" type="submit">Lançar despesa</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <div class="section-title"><h2>Corridas registradas</h2><button id="export" class="btn alt">Exportar JSON</button></div>
+      <div id="rides"></div>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <div class="section-title"><h2>Despesas registradas</h2></div>
+      <div id="expenses"></div>
+    </section>
+    <p class="footer">O leitor automático de Uber, 99, inDrive e Confirmado funciona no APK Android com as permissões de notificações e acessibilidade.</p>
+  </main>
+
+<script>
+(function(){
+  const KEY='lucrokm_standalone_v1';
+  const $=id=>document.getElementById(id);
+  const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const load=()=>JSON.parse(localStorage.getItem(KEY)||'null');
+  const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+  let state=load()||{username:'',password:'',name:'',car:'',rides:[],expenses:[]};
+  state.rides=Array.isArray(state.rides)?state.rides:[]; state.expenses=Array.isArray(state.expenses)?state.expenses:[];
+  let session=false;
+  function show(){ $('login').classList.toggle('hidden',session); $('app').classList.toggle('hidden',!session); if(session) render(); }
+  function band(v){return v<1.45?['ruim','bad']:v<1.60?['média','medium']:['boa','good']}
+  function render(){
+    $('identity').textContent=state.name+' · '+state.car;
+    const earn=state.rides.reduce((s,r)=>s+r.value,0), exp=state.expenses.reduce((s,e)=>s+e.value,0), km=state.rides.reduce((s,r)=>s+r.km,0), net=earn-exp;
+    $('earn').textContent=brl(earn);$('expense').textContent=brl(exp);$('net').textContent=brl(net);$('perKm').textContent=brl(km?earn/km:0);
+    $('rides').innerHTML=state.rides.length?'<table class="table"><thead><tr><th>Data</th><th>App</th><th>Valor</th><th>Km</th><th>R$/km</th><th>Destino</th></tr></thead><tbody>'+state.rides.slice().reverse().map(r=>{let b=band(r.value/(r.km||1));return `<tr><td>${new Date(r.at).toLocaleString('pt-BR')}</td><td>${r.app}</td><td>${brl(r.value)}</td><td>${r.km.toFixed(1)}</td><td class="${b[1]}">${brl(r.value/(r.km||1))}</td><td>${escapeHtml(r.dest||'—')}</td></tr>`}).join('')+'</tbody></table>':'<div class="empty">Nenhuma corrida registrada.</div>';
+    $('expenses').innerHTML=state.expenses.length?'<table class="table"><thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Valor</th></tr></thead><tbody>'+state.expenses.slice().reverse().map(e=>`<tr><td>${new Date(e.at).toLocaleString('pt-BR')}</td><td>${e.type==='fuel'?'Combustível':'Outro'}</td><td>${escapeHtml(e.desc||'—')}</td><td class="bad">${brl(e.value)}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">Nenhuma despesa registrada.</div>';
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+  $('loginForm').onsubmit=e=>{e.preventDefault();window.location.href='https://lucrokm-jzmgmzia.manus.space/';};
+  $('logout').onclick=()=>{session=false;show()};
+  $('rideValue').oninput=$('rideKm').oninput=()=>{const v=+$('rideValue').value,k=+$('rideKm').value;$('band').textContent=k?band(v/k)[0]+' · '+brl(v/k)+'/km':'aguardando'};
+  $('rideForm').onsubmit=e=>{e.preventDefault();const value=+$('rideValue').value,km=+$('rideKm').value;if(!value||!km)return;state.rides.push({app:$('rideApp').value,value,km,dest:$('rideDest').value.trim(),at:Date.now()});save();e.target.reset();$('band').textContent='aguardando';render()};
+  $('expenseForm').onsubmit=e=>{e.preventDefault();const value=+$('expenseValue').value;if(!value)return;state.expenses.push({type:$('expenseType').value,desc:$('expenseDesc').value.trim(),value,at:Date.now()});save();e.target.reset();render()};
+  $('clearRides').onclick=()=>{if(confirm('Apagar todas as corridas deste navegador?')){state.rides=[];save();render()}};
+  $('export').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lucro-por-km-dados.json';a.click();URL.revokeObjectURL(a.href)};
+  show();
+})();
+</script>
+</body>
+</html>
